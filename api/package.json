@@ -1,0 +1,15 @@
+{
+  "name": "dev-club-idea-box-api",
+  "version": "1.0.0",
+  "description": "Azure Functions backend for Dev Club Idea Box",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start",
+    "test": "echo \"No tests yet\""
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.0",
+    "@azure/functions": "^4.5.0"
+  },
+  "devDependencies": {}
+}

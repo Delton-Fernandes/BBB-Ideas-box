@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Mode — Dev Club Idea Box</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-indigo-900 to-purple-900 min-h-screen text-white meeting-mode">
+
+  <header class="max-w-7xl mx-auto px-8 py-8">
+    <div class="flex justify-between items-center">
+      <div>
+        <h1 class="text-5xl font-bold">💡 Dev Club — Ideas for Today</h1>
+        <p class="text-indigo-200 mt-2 text-lg" id="meetingDate"></p>
+      </div>
+      <div class="flex gap-3">
+        <button id="prevBtn" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg">← Prev</button>
+        <button id="nextBtn" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg">Next →</button>
+        <a href="index.html" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg">🏠 Home</a>
+      </div>
+    </div>
+    <div class="mt-4 flex gap-4 items-center text-sm">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" id="onlyNew" checked class="w-4 h-4" />
+        <span>Only show new ideas</span>
+      </label>
+      <label class="flex items-center gap-2">
+        <span>Top:</span>
+        <select id="topN" class="bg-slate-800 border border-slate-600 rounded px-2 py-1">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="999">All</option>
+        </select>
+      </label>
+      <span id="ideaCounter" class="ml-auto text-indigo-200"></span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-8 py-8">
+    <div id="currentIdea" class="bg-white/10 backdrop-blur rounded-2xl p-10 shadow-2xl">
+      <div class="text-center py-16 text-indigo-200">Loading ideas...</div>
+    </div>
+
+    <!-- Preview of the queue -->
+    <div class="mt-8">
+      <h3 class="text-indigo-200 text-sm uppercase tracking-wider mb-3">Up Next</h3>
+      <div id="queue" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const CATEGORY_META = {
+      'idea':          { emoji: '💡', label: 'Idea' },
+      'hackathon':     { emoji: '🏆', label: 'Hackathon' },
+      'show-and-tell': { emoji: '🎤', label: 'Show & Tell' },
+      'learning':      { emoji: '🧠', label: 'Learning' },
+      'shoutout':      { emoji: '🙌', label: 'Shoutout' },
+      'pain-point':    { emoji: '🔧', label: 'Pain Point' },
+    };
+
+    let allIdeas = [];
+    let currentIndex = 0;
+    let filtered = [];
+
+    document.getElementById('meetingDate').textContent =
+      new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+    async function load() {
+      try {
+        allIdeas = await api.getIdeas();
+        applyFilters();
+      } catch (e) {
+        document.getElementById('currentIdea').innerHTML =
+          `<div class="text-center py-16 text-red-300">Could not load ideas.</div>`;
+      }
+    }
+
+    function applyFilters() {
+      const onlyNew = document.getElementById('onlyNew').checked;
+      const topN = parseInt(document.getElementById('topN').value, 10);
+
+      filtered = allIdeas.slice()
+        .filter(i => !onlyNew || !i.status || i.status === 'new')
+        .sort((a, b) => b.votes - a.votes)
+        .slice(0, topN);
+
+      currentIndex = 0;
+      render();
+    }
+
+    function render() {
+      const container = document.getElementById('currentIdea');
+      const counter = document.getElementById('ideaCounter');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 text-indigo-200">No ideas match the current filters.</div>`;
+        document.getElementById('queue').innerHTML = '';
+        counter.textContent = '';
+        return;
+      }
+
+      const idea = filtered[currentIndex];
+      const cat = CATEGORY_META[idea.category] || CATEGORY_META['idea'];
+      const submitter = idea.isAnonymous
+        ? '<span class="italic text-indigo-200">Anonymous</span>'
+        : `<span class="text-white/90">${escapeHtml(idea.submitterName || 'Unknown')}</span>`;
+
+      counter.textContent = `${currentIndex + 1} / ${filtered.length}`;
+
+      container.innerHTML = `
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-3xl">${cat.emoji}</span>
+          <span class="text-indigo-200 uppercase tracking-wider text-sm">${cat.label}</span>
+          <span class="ml-auto flex items-center gap-2 bg-indigo-500/30 px-4 py-2 rounded-full">
+            <span class="text-2xl">👍</span>
+            <span class="text-2xl font-bold">${idea.votes}</span>
+          </span>
+        </div>
+        <h2 class="text-4xl font-bold mb-4">${escapeHtml(idea.title)}</h2>
+        <p class="text-xl text-indigo-100 whitespace-pre-wrap leading-relaxed">${escapeHtml(idea.description)}</p>
+        <div class="mt-6 text-indigo-200">Submitted by ${submitter}</div>
+      `;
+
+      // Queue preview
+      const queue = document.getElementById('queue');
+      queue.innerHTML = filtered.map((i, idx) => {
+        const c = CATEGORY_META[i.category] || CATEGORY_META['idea'];
+        const active = idx === currentIndex;
+        return `
+          <button data-idx="${idx}" class="text-left p-3 rounded-lg transition ${active ? 'bg-white/30 ring-2 ring-white' : 'bg-white/5 hover:bg-white/10'}">
+            <div class="text-xs text-indigo-200 mb-1">${c.emoji} · 👍 ${i.votes}</div>
+            <div class="font-semibold text-sm truncate">${escapeHtml(i.title)}</div>
+          </button>
+        `;
+      }).join('');
+      queue.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentIndex = parseInt(btn.dataset.idx, 10);
+          render();
+        });
+      });
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentIndex < filtered.length - 1) { currentIndex++; render(); }
+    });
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentIndex > 0) { currentIndex--; render(); }
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+    });
+    document.getElementById('onlyNew').addEventListener('change', applyFilters);
+    document.getElementById('topN').addEventListener('change', applyFilters);
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    load();
+  </script>
+</body>
+</html>

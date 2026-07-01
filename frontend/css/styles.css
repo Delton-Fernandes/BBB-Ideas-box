@@ -1,0 +1,52 @@
+/* Custom tweaks on top of Tailwind */
+
+.idea-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.idea-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.filter-btn.active {
+  background-color: #4f46e5 !important;
+  color: white !important;
+  border-color: #4f46e5 !important;
+}
+
+.upvote-btn.voted {
+  background-color: #eef2ff;
+  color: #4f46e5;
+  border-color: #a5b4fc;
+}
+
+.upvote-btn.voted:hover {
+  background-color: #e0e7ff;
+}
+
+/* Meeting mode */
+.meeting-mode .idea-card {
+  font-size: 1.25rem;
+}
+
+.category-badge {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.status-badge {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* Print / projector friendly */
+@media (min-width: 1280px) {
+  .meeting-mode h3 {
+    font-size: 1.75rem;
+  }
+}

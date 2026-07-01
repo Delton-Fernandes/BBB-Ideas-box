@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Club Idea Box 💡</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-6 py-8">
+      <div class="flex justify-between items-center">
+        <div>
+          <h1 class="text-4xl font-bold">💡 Dev Club Idea Box</h1>
+          <p class="mt-2 text-indigo-100">Share your ideas, vote on others, shape our next meeting.</p>
+        </div>
+        <div class="flex gap-3">
+          <a href="meeting.html" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition">
+            📽️ Meeting Mode
+          </a>
+          <a href="admin.html" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition">
+            🔒 Admin
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 grid md:grid-cols-3 gap-8">
+
+    <!-- Submit Idea Form -->
+    <section class="md:col-span-1">
+      <div class="bg-white rounded-xl shadow-md p-6 sticky top-6">
+        <h2 class="text-xl font-bold text-slate-800 mb-4">Drop an Idea</h2>
+
+        <form id="ideaForm" class="space-y-4">
+          <div>
+            <label for="title" class="block text-sm font-medium text-slate-700 mb-1">Title</label>
+            <input type="text" id="title" name="title" maxlength="120" required
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="Short and punchy" />
+          </div>
+
+          <div>
+            <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+            <textarea id="description" name="description" rows="5" maxlength="2000" required
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="What's the idea? Why does it matter?"></textarea>
+          </div>
+
+          <div>
+            <label for="submitterName" class="block text-sm font-medium text-slate-700 mb-1">Your Name (optional)</label>
+            <input type="text" id="submitterName" name="submitterName" maxlength="80"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              placeholder="Leave blank for anonymous" />
+          </div>
+
+          <div>
+            <label for="category" class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+            <select id="category" name="category"
+              class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+              <option value="idea">💡 Idea</option>
+              <option value="hackathon">🏆 Hackathon Pitch</option>
+              <option value="show-and-tell">🎤 Show & Tell</option>
+              <option value="learning">🧠 Learning Topic</option>
+              <option value="shoutout">🙌 Shoutout</option>
+              <option value="pain-point">🔧 Pain Point</option>
+            </select>
+          </div>
+
+          <button type="submit" id="submitBtn"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-4 rounded-lg transition disabled:opacity-50">
+            Submit Idea 🚀
+          </button>
+
+          <p id="formMessage" class="text-sm hidden"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Ideas List -->
+    <section class="md:col-span-2">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-slate-800">Current Ideas</h2>
+        <div class="flex gap-2 text-sm">
+          <button data-filter="all" class="filter-btn active bg-indigo-600 text-white px-3 py-1 rounded-full">All</button>
+          <button data-filter="idea" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">💡</button>
+          <button data-filter="hackathon" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">🏆</button>
+          <button data-filter="show-and-tell" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">🎤</button>
+          <button data-filter="learning" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">🧠</button>
+          <button data-filter="shoutout" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">🙌</button>
+          <button data-filter="pain-point" class="filter-btn bg-white text-slate-600 px-3 py-1 rounded-full border">🔧</button>
+        </div>
+      </div>
+
+      <div id="ideasList" class="space-y-4">
+        <div class="text-center py-12 text-slate-400">Loading ideas...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-slate-500 text-sm py-8">
+    Built for Dev Club 💜 — Ideas shape our future
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
